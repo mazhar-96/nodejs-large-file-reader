@@ -2,8 +2,6 @@
 
 This project show how to upload, view, download, list, and delete files without using core nodejs.
 
----
-
 ## ✨ Features
 
 - Upload files
@@ -11,7 +9,6 @@ This project show how to upload, view, download, list, and delete files without 
 - Download files
 - Delete files
 - Display file list
----
 
 ## 🛠 Technologies
 
@@ -23,13 +20,10 @@ This project show how to upload, view, download, list, and delete files without 
 - HTML
 - Bootstrap 5
 
----
-
 ## 📸 Screenshot
 
 ![alt text](image.png)
 
----
 
 ## 🚀 Installation
 
