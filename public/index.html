@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <title>Node.js File Manager</title>
+  </head>
+  <body>
+    <div class="container py-2">
+      <!-- Header -->
+      <div class="text-center mb-3">
+        <h2 class="fw-bold mb-1">Node.js File Manager</h2>
+        <p class="text-muted mb-0">
+          A simple file manager to upload, view, download, and delete files.
+        </p>
+      </div>
+
+      <div class="row g-2 align-items-center mb-3">
+        <div class="col">
+          <input type="file" id="file" class="form-control" />
+        </div>
+        <div class="col-auto">
+          <button id="submitBtn" class="btn btn-primary">Submit</button>
+        </div>
+      </div>
+
+      <table class="table table-bordered table-hover align-middle mb-3">
+        <thead class="table-light">
+          <tr>
+            <th>File Name</th>
+            <th >Type</th>
+            <th >Action</th>
+          </tr>
+        </thead>
+
+        <tbody id="fileList"></tbody>
+      </table>
+    </div>
+
+    <script>
+      const submitBtn = document.getElementById("submitBtn");
+      const fileInput = document.getElementById("file");
+
+      submitBtn.addEventListener("click", async () => {
+        try {
+          const file = fileInput.files[0];
+
+          if (!file) {
+            console.warn("No file selected");
+            alert("Please select a file");
+            return;
+          }
+
+          const formData = new FormData();
+          formData.append("file", file);
+
+          const response = await fetch("/upload", {
+            method: "POST",
+            body: formData,
+          });
+
+          const result = await response.text();
+          if (!response.ok) {
+            throw new Error(result);
+          }
+
+          loadFiles();
+        } catch (error) {
+          console.error("Upload Error:", error);
+          alert("Upload Failed");
+        }
+      });
+
+      async function loadFiles() {
+        const response = await fetch("/files");
+        const files = await response.json();
+
+        const fileList = document.getElementById("fileList");
+
+        fileList.innerHTML = "";
+
+        if (files.length === 0) {
+          fileList.innerHTML = `
+      <tr>
+        <td colspan="3" class="text-center">
+          No files found.
+        </td>
+      </tr>
+    `;
+          return;
+        }
+
+        files.forEach((file) => {
+          const extension = file.includes(".")
+            ? file.split(".").pop().toUpperCase()
+            : "-";
+
+          fileList.innerHTML += `
+      <tr>
+        <td>${file}</td>
+        <td>${extension}</td>
+        <td>
+          <button
+            class="btn btn-sm btn-success"
+            onclick="viewFile('${file}')">
+            View
+          </button>
+
+          <button
+            class="btn btn-sm btn-primary"
+            onclick="downloadFile('${file}')">
+            Download
+          </button>
+
+          <button
+            class="btn btn-sm btn-danger"
+            onclick="deleteFile('${file}')">
+            Delete
+          </button>
+        </td>
+      </tr>
+    `;
+        });
+      }
+
+      function viewFile(fileName) {
+        const url = "/view?file=" + encodeURIComponent(fileName);
+        window.open(url, "_blank");
+      }
+
+      function downloadFile(fileName) {
+        window.location.href = "/download?file=" + encodeURIComponent(fileName);
+      }
+
+      async function deleteFile(fileName) {
+        const confirmDelete = confirm(
+          `Are you sure you want to delete "${fileName}"?`,
+        );
+        if (!confirmDelete) {
+          return;
+        }
+        const response = await fetch(
+          "/delete?file=" + encodeURIComponent(fileName),
+          {
+            method: "DELETE",
+          },
+        );
+
+        const result = await response.json();
+        loadFiles();
+        document.getElementById("preview").innerHTML = "";
+      }
+
+      loadFiles();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "name": "nodejs-large-file-reader",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mazhar-96/nodejs-large-file-reader.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/mazhar-96/nodejs-large-file-reader/issues"
+  },
+  "homepage": "https://github.com/mazhar-96/nodejs-large-file-reader#readme",
+  "description": "A simple Node.js File Manager built using Node.js core modules and Busboy.",
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  },
+  "dependencies": {
+    "busboy": "^1.6.0"
+  }
+}
